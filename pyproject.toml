@@ -16,12 +16,22 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Quantum Computing",
 ]
+# Runtime dependencies are what the package imports to run its processes, so the compose-api image
+# (docker/compose.Dockerfile, `uv sync --no-default-groups`) gets no dashboard stack. The dashboard
+# and reports are the `dashboard` extra.
 dependencies = [
     "bigraph-schema>=0.0.60",
     "process-bigraph>=1.5.0",
     "pennylane>=0.35",
-    "bigraph-viz2>=0.3.0",
     "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# The workspace dashboard (`vivarium-workbench serve`, scripts/serve.sh) and reports. A plain
+# `uv sync` and the workspace image (Dockerfile) install it through the default `workbench` group
+# below.
+dashboard = [
+    "bigraph-viz2>=0.3.0",
     "jsonschema>=4.21",
     "jinja2>=3.1",
     "matplotlib",
@@ -30,9 +40,20 @@ dependencies = [
     "pypdf>=4.0",
     "vivarium-workbench",
 ]
+# CI installs `.[dev]` (workspace-ci.yml), whose lint, tests and render check need the dashboard
+# tooling too.
+dev = ["pbg-pennylane-data-reuploading[dashboard]", "pytest", "matplotlib", "plotly"]
 
-[project.optional-dependencies]
-dev = ["pytest", "matplotlib", "plotly"]
+# The image's `uv sync` installs default groups, not extras, so this group carries the dashboard
+# extra into a plain `uv sync` and the workspace image; groups are not package metadata, so
+# `pip install pbg-pennylane-data-reuploading` stays lean.
+[dependency-groups]
+workbench = ["pbg-pennylane-data-reuploading[dashboard]"]
+
+[tool.uv]
+# uv's own default is `dev`, a group this project does not have, so a plain `uv sync` installed no
+# group before; now it installs `workbench`.
+default-groups = ["workbench"]
 
 [tool.uv.sources]
 # vivarium-workbench (the dashboard/publish CLI) isn't on PyPI — resolve it from
