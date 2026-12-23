@@ -140,7 +140,7 @@ def test_synthetic_data_via_ports(core, fast_config):
 
 
 def test_generator_is_registered(fast_config):
-    from pbg_superpowers.composite_generator import _REGISTRY
+    from viva_superpowers.composite_generator import _REGISTRY
     matches = [eid for eid in _REGISTRY if "pennylane_data_reuploading" in eid]
     assert matches, f"no pennylane_data_reuploading generators in registry; have {list(_REGISTRY)[:10]}"
 
